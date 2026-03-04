@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mocha Cat – Handmade Ceramics & Home Decor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link id="font-link" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <style id="theme-style">
+    /* Theme variables – overridden by CMS */
+    :root {
+      --cream: #f5efe6;
+      --warm-white: #faf7f2;
+      --mocha: #6b4c3b;
+      --mocha-light: #9b7560;
+      --clay: #c4906b;
+      --sand: #e2cdb5;
+      --dark: #2e1f17;
+      --text: #3d2b20;
+      --whatsapp: #25d366;
+      --font-display: 'Playfair Display', serif;
+      --font-body: 'Lora', serif;
+      --radius: 4px;
+    }
+  </style>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--warm-white);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 9999;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.3;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0.9rem 2.5rem;
+      background: rgba(250,247,242,0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--sand);
+      min-height: 72px;
+    }
+
+    .nav-logo-img {
+      height: 54px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .nav-logo-placeholder {
+      height: 54px; width: 54px;
+      background: var(--sand);
+      border-radius: var(--radius);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem;
+    }
+
+    .nav-brand {
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      font-weight: 600;
+      color: var(--mocha);
+      letter-spacing: 0.03em;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex; gap: 2rem; list-style: none;
+      justify-content: flex-end;
+    }
+
+    .nav-links a {
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text);
+      text-decoration: none;
+      opacity: 0.65;
+      transition: opacity 0.2s, color 0.2s;
+    }
+    .nav-links a:hover { opacity: 1; color: var(--mocha); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 8rem 3rem 4rem;
+      gap: 4rem;
+      background: linear-gradient(135deg, var(--cream) 0%, var(--warm-white) 60%, #ede3d8 100%);
+      position: relative; overflow: hidden;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute; bottom: -80px; right: -80px;
+      width: 400px; height: 400px; border-radius: 50%;
+      background: radial-gradient(circle, var(--sand) 0%, transparent 70%);
+      opacity: 0.5;
+    }
+
+    .hero-text { position: relative; z-index: 1; }
+
+    .hero-eyebrow {
+      font-size: 0.72rem; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--clay); margin-bottom: 1.2rem;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.6rem, 5vw, 4rem);
+      line-height: 1.15; color: var(--dark); margin-bottom: 1.4rem;
+    }
+    .hero-title em { font-style: italic; color: var(--mocha); }
+
+    .hero-subtitle {
+      font-size: 1rem; line-height: 1.8;
+      color: var(--mocha-light); max-width: 440px; margin-bottom: 2.4rem;
+    }
+
+    .hero-cta {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      background: var(--mocha); color: #fff;
+      padding: 0.9rem 2rem; border-radius: var(--radius);
+      text-decoration: none; font-size: 0.82rem;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      transition: background 0.25s, transform 0.2s;
+    }
+    .hero-cta:hover { background: var(--dark); transform: translateY(-2px); }
+
+    .hero-img-frame {
+      width: 100%; aspect-ratio: 4/3;
+      background: var(--sand); border-radius: var(--radius);
+      overflow: hidden; position: relative; z-index: 1;
+    }
+    .hero-img-frame img { width: 100%; height: 100%; object-fit: cover; }
+    .hero-placeholder {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 0.5rem;
+      color: var(--mocha-light); font-size: 0.72rem;
+      letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    .hero-placeholder .icon { font-size: 2.5rem; opacity: 0.35; }
+
+    /* ── MARQUEE ── */
+    .marquee-strip {
+      background: var(--mocha); color: var(--cream);
+      padding: 0.7rem 0; overflow: hidden; white-space: nowrap;
+    }
+    .marquee-inner {
+      display: inline-block;
+      animation: marquee 24s linear infinite;
+      font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase;
+    }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* ── SECTIONS ── */
+    .section-label {
+      font-size: 0.68rem; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--clay); margin-bottom: 0.5rem;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.7rem, 3vw, 2.5rem);
+      color: var(--dark); line-height: 1.25; margin-bottom: 1rem;
+    }
+
+    /* ── CATEGORIES & PRODUCTS ── */
+    .products { padding: 6rem 3rem; background: var(--warm-white); }
+
+    .products-header { text-align: center; margin-bottom: 1.5rem; }
+
+    .category-tabs {
+      display: flex; gap: 0.6rem; flex-wrap: wrap;
+      justify-content: center; margin-bottom: 3rem;
+    }
+
+    .cat-tab {
+      padding: 0.45rem 1.2rem;
+      border: 1.5px solid var(--sand);
+      border-radius: 999px;
+      background: transparent; color: var(--mocha-light);
+      font-family: var(--font-body);
+      font-size: 0.78rem; letter-spacing: 0.08em;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .cat-tab:hover, .cat-tab.active {
+      background: var(--mocha); border-color: var(--mocha); color: #fff;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 2rem;
+    }
+
+    .product-card {
+      background: var(--cream); border-radius: var(--radius);
+      overflow: hidden; transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .product-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 16px 40px rgba(107,76,59,0.12);
+    }
+    .product-card.hidden { display: none; }
+
+    .product-img {
+      width: 100%; aspect-ratio: 1;
+      background: var(--sand); overflow: hidden; position: relative;
+    }
+    .product-img img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.5s;
+    }
+    .product-card:hover .product-img img { transform: scale(1.04); }
+
+    .product-img-placeholder {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 0.4rem;
+      color: var(--mocha-light); font-size: 0.68rem;
+      letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    .product-img-placeholder .icon { font-size: 2.6rem; opacity: 0.3; }
+
+    .product-badge {
+      position: absolute; top: 0.75rem; left: 0.75rem;
+      font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase;
+      padding: 0.28rem 0.65rem; border-radius: 2px; color: #fff;
+    }
+    .badge-preorder { background: var(--clay); }
+    .badge-available { background: #4a7c59; }
+    .badge-soldout { background: #999; }
+
+    .product-info { padding: 1.2rem 1.4rem 1.5rem; }
+
+    .product-category-tag {
+      font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--clay); margin-bottom: 0.3rem;
+    }
+
+    .product-name {
+      font-family: var(--font-display); font-size: 1.1rem;
+      color: var(--dark); margin-bottom: 0.3rem;
+    }
+
+    .product-desc {
+      font-size: 0.8rem; line-height: 1.65;
+      color: var(--mocha-light); margin-bottom: 0.8rem;
+    }
+
+    .product-specs {
+      display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem;
+    }
+    .spec-pill {
+      font-size: 0.62rem; letter-spacing: 0.07em;
+      background: var(--sand); color: var(--mocha);
+      padding: 0.22rem 0.6rem; border-radius: 999px;
+    }
+
+    .product-footer {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+    }
+
+    .product-price {
+      font-family: var(--font-display); font-size: 1.1rem;
+      color: var(--mocha); font-weight: 600;
+    }
+
+    .order-btn {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      color: #fff; padding: 0.5rem 1rem; border-radius: var(--radius);
+      text-decoration: none; font-size: 0.7rem;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      transition: opacity 0.2s, transform 0.15s; white-space: nowrap;
+    }
+    .order-btn:hover { opacity: 0.88; transform: scale(1.03); }
+    .order-btn.available { background: var(--mocha); }
+    .order-btn.preorder { background: var(--clay); }
+    .order-btn.soldout { background: #aaa; pointer-events: none; }
+
+    .order-btn svg { width: 13px; height: 13px; fill: #fff; flex-shrink: 0; }
+
+    /* ── ABOUT ── */
+    .about {
+      padding: 6rem 3rem;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 5rem; align-items: center;
+      background: var(--cream);
+    }
+    .about-img {
+      aspect-ratio: 3/4; background: var(--sand);
+      border-radius: var(--radius); overflow: hidden;
+    }
+    .about-img-placeholder {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 0.5rem;
+      color: var(--mocha-light); font-size: 0.72rem;
+      letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    .about-img-placeholder .icon { font-size: 3rem; opacity: 0.3; }
+    .about-text p {
+      font-size: 0.98rem; line-height: 1.85;
+      color: var(--mocha-light); margin-bottom: 1.1rem;
+    }
+    .about-text p strong { color: var(--mocha); font-weight: 500; }
+
+    /* ── HOW ── */
+    .how {
+      background: var(--mocha); padding: 5rem 3rem;
+      color: var(--cream); text-align: center;
+    }
+    .how .section-label { color: var(--clay); }
+    .how .section-title { color: var(--cream); margin-bottom: 3rem; }
+    .how-steps {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 2.5rem; max-width: 860px; margin: 0 auto;
+    }
+    .how-step-num {
+      font-family: var(--font-display); font-size: 2.8rem;
+      color: var(--sand); opacity: 0.35; line-height: 1; margin-bottom: 0.5rem;
+    }
+    .how-step-title {
+      font-family: var(--font-display); font-size: 1.05rem;
+      margin-bottom: 0.5rem; color: var(--cream);
+    }
+    .how-step p { font-size: 0.83rem; line-height: 1.7; color: var(--sand); opacity: 0.85; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--dark); color: var(--sand);
+      padding: 2.5rem 3rem;
+      display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 1.5rem;
+    }
+    .footer-logo { font-family: var(--font-display); font-size: 1.2rem; color: var(--cream); }
+    .footer-links { display: flex; gap: 1.5rem; list-style: none; }
+    .footer-links a {
+      color: var(--sand); text-decoration: none; font-size: 0.78rem;
+      letter-spacing: 0.08em; opacity: 0.65; transition: opacity 0.2s;
+    }
+    .footer-links a:hover { opacity: 1; }
+    .footer-copy {
+      font-size: 0.72rem; opacity: 0.4; width: 100%; text-align: center;
+      padding-top: 1.2rem; border-top: 1px solid rgba(255,255,255,0.08);
+    }
+
+    /* ── FLOAT WA ── */
+    .wa-float {
+      position: fixed; bottom: 2rem; right: 2rem; z-index: 200;
+      background: var(--whatsapp); color: #fff;
+      width: 56px; height: 56px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 24px rgba(37,211,102,0.4);
+      text-decoration: none; transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .wa-float:hover { transform: scale(1.1); box-shadow: 0 8px 30px rgba(37,211,102,0.55); }
+    .wa-float svg { width: 28px; height: 28px; fill: #fff; }
+
+    /* ── FADE IN ── */
+    .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.65s ease, transform 0.65s ease; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── MOBILE ── */
+    @media (max-width: 768px) {
+      nav { padding: 0.8rem 1.4rem; min-height: 64px; }
+      .nav-logo-img, .nav-logo-placeholder { height: 42px; width: 42px; }
+      .nav-brand { font-size: 1.2rem; }
+      .nav-links { display: none; }
+      .hero { grid-template-columns: 1fr; padding: 6rem 1.5rem 3rem; gap: 2rem; }
+      .about { grid-template-columns: 1fr; padding: 4rem 1.5rem; gap: 2rem; }
+      .products { padding: 4rem 1.5rem; }
+      .how { padding: 4rem 1.5rem; }
+      footer { flex-direction: column; text-align: center; padding: 2rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="#" id="nav-logo-wrap">
+      <!-- Logo image — replace logo.png with your file -->
+      <img src="logo.png" alt="Mocha Cat Logo" class="nav-logo-img"
+           onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex';" />
+      <div class="nav-logo-placeholder" id="logo-fallback" style="display:none;">🐾</div>
+    </a>
+    <div class="nav-brand">Mocha Cat</div>
+    <ul class="nav-links">
+      <li><a href="#products">Shop</a></li>
+      <li><a href="#about">Story</a></li>
+      <li><a href="#how">Order</a></li>
+    </ul>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-text fade-in">
+      <p class="hero-eyebrow">✦ Handmade with love, fired with care</p>
+      <h1 class="hero-title" id="hero-title">
+        Where every piece<br>holds a <em>little warmth</em>
+      </h1>
+      <p class="hero-subtitle" id="hero-subtitle">
+        Handcrafted ceramics and home decor, made slowly and intentionally — each piece unique, just like the cat who inspired them.
+      </p>
+      <a href="#products" class="hero-cta">✦ Shop the Collection</a>
+    </div>
+    <div class="hero-img-frame fade-in">
+      <div class="hero-placeholder">
+        <span class="icon">🏺</span>
+        <span>Your hero image here</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee-strip">
+    <span class="marquee-inner">
+      ✦ Handmade Ceramics &nbsp;&nbsp; ✦ Home Decor &nbsp;&nbsp; ✦ One of a Kind &nbsp;&nbsp; ✦ Pre-Order Now &nbsp;&nbsp; ✦ Made in India &nbsp;&nbsp; ✦ Slow & Intentional &nbsp;&nbsp;
+      ✦ Handmade Ceramics &nbsp;&nbsp; ✦ Home Decor &nbsp;&nbsp; ✦ One of a Kind &nbsp;&nbsp; ✦ Pre-Order Now &nbsp;&nbsp; ✦ Made in India &nbsp;&nbsp; ✦ Slow & Intentional &nbsp;&nbsp;
+    </span>
+  </div>
+
+  <section class="products" id="products">
+    <div class="products-header">
+      <p class="section-label fade-in">✦ The Collection</p>
+      <h2 class="section-title fade-in">Crafted to feel like home</h2>
+    </div>
+    <div class="category-tabs" id="cat-tabs"></div>
+    <div class="products-grid" id="products-grid"></div>
+  </section>
+
+  <section class="about" id="about">
+    <div class="about-img">
+      <div class="about-img-placeholder">
+        <span class="icon">🐱</span><span>Studio / creator photo</span>
+      </div>
+    </div>
+    <div class="about-text">
+      <p class="section-label">✦ Our Story</p>
+      <h2 class="section-title">Made by hand,<br>inspired by Mocha</h2>
+      <p>Mocha Cat started as a quiet passion — clay on a wheel, glaze on fingertips, and a fluffy cat supervising every step. <strong>Each piece is handmade</strong>, which means no two are exactly alike.</p>
+      <p>We believe your home should feel like a hug. Our ceramics are designed to bring warmth to your morning coffee, your windowsill plant, your everyday rituals.</p>
+      <p><strong>All pre-orders are made to order.</strong> We'll craft your piece with care and ship it within 2–3 weeks.</p>
+    </div>
+  </section>
+
+  <section class="how" id="how">
+    <p class="section-label">✦ How to Order</p>
+    <h2 class="section-title">Simple as a lazy Sunday</h2>
+    <div class="how-steps">
+      <div class="how-step"><div class="how-step-num">01</div><h3 class="how-step-title">Pick your piece</h3><p>Browse the collection and find the ceramic that speaks to you.</p></div>
+      <div class="how-step"><div class="how-step-num">02</div><h3 class="how-step-title">WhatsApp us</h3><p>Tap the button and we'll chat directly — confirm details & colours.</p></div>
+      <div class="how-step"><div class="how-step-num">03</div><h3 class="how-step-title">Pay via UPI</h3><p>We'll share our UPI QR. Easy, instant, no middlemen.</p></div>
+      <div class="how-step"><div class="how-step-num">04</div><h3 class="how-step-title">We craft & ship</h3><p>Your piece is made just for you and delivered within 2–3 weeks.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-logo">🐾 Mocha Cat</div>
+    <ul class="footer-links">
+      <li><a href="#products">Shop</a></li>
+      <li><a href="#about">Story</a></li>
+      <li><a href="#how">Order</a></li>
+      <li><a href="https://instagram.com/mochacat.in" target="_blank">Instagram</a></li>
+    </ul>
+    <p class="footer-copy">© 2025 Mocha Cat · mochacat.in · All pieces handmade with love 🐾</p>
+  </footer>
+
+  <a class="wa-float" id="wa-float" href="#" target="_blank" title="Chat on WhatsApp">
+    <svg viewBox="0 0 32 32"><path d="M16 .5C7.4.5.5 7.4.5 16c0 2.8.73 5.44 2.02 7.73L.5 31.5l8-2.02A15.42 15.42 0 0016 31.5C24.6 31.5 31.5 24.6 31.5 16S24.6.5 16 .5zm0 28.1c-2.5 0-4.86-.66-6.9-1.82l-.5-.3-5.1 1.3 1.33-5-.32-.52A12.55 12.55 0 013.4 16C3.4 9.08 9.08 3.4 16 3.4S28.6 9.08 28.6 16 22.92 28.6 16 28.6zm6.9-9.48c-.38-.19-2.22-1.1-2.56-1.22-.35-.13-.6-.19-.85.19-.25.38-.97 1.22-1.19 1.47-.22.25-.44.28-.82.09-.38-.19-1.6-.59-3.04-1.88-1.12-1-1.88-2.24-2.1-2.62-.22-.38-.02-.58.17-.77.17-.17.38-.44.56-.66.19-.22.25-.38.38-.63.13-.25.06-.47-.03-.66-.09-.19-.85-2.04-1.16-2.8-.3-.73-.62-.63-.85-.64-.22-.01-.47-.01-.72-.01-.25 0-.66.09-1 .47-.35.38-1.32 1.29-1.32 3.14 0 1.85 1.35 3.63 1.54 3.88.19.25 2.66 4.06 6.44 5.7.9.39 1.6.62 2.15.79.9.29 1.72.25 2.37.15.72-.11 2.22-.91 2.53-1.79.31-.88.31-1.63.22-1.79-.09-.16-.34-.25-.72-.44z"/></svg>
+  </a>
+
+  <script>
+    const WA_SVG = `<svg viewBox="0 0 32 32"><path d="M16 .5C7.4.5.5 7.4.5 16c0 2.8.73 5.44 2.02 7.73L.5 31.5l8-2.02A15.42 15.42 0 0016 31.5C24.6 31.5 31.5 24.6 31.5 16S24.6.5 16 .5zm0 28.1c-2.5 0-4.86-.66-6.9-1.82l-.5-.3-5.1 1.3 1.33-5-.32-.52A12.55 12.55 0 013.4 16C3.4 9.08 9.08 3.4 16 3.4S28.6 9.08 28.6 16 22.92 28.6 16 28.6zm6.9-9.48c-.38-.19-2.22-1.1-2.56-1.22-.35-.13-.6-.19-.85.19-.25.38-.97 1.22-1.19 1.47-.22.25-.44.28-.82.09-.38-.19-1.6-.59-3.04-1.88-1.12-1-1.88-2.24-2.1-2.62-.22-.38-.02-.58.17-.77.17-.17.38-.44.56-.66.19-.22.25-.38.38-.63.13-.25.06-.47-.03-.66-.09-.19-.85-2.04-1.16-2.8-.3-.73-.62-.63-.85-.64-.22-.01-.47-.01-.72-.01-.25 0-.66.09-1 .47-.35.38-1.32 1.29-1.32 3.14 0 1.85 1.35 3.63 1.54 3.88.19.25 2.66 4.06 6.44 5.7.9.39 1.6.62 2.15.79.9.29 1.72.25 2.37.15.72-.11 2.22-.91 2.53-1.79.31-.88.31-1.63.22-1.79-.09-.16-.34-.25-.72-.44z" fill="#fff"/></svg>`;
+
+    // ── LOAD DATA FROM LOCALSTORAGE ──
+    function loadSite() {
+      const raw = localStorage.getItem('mochacat_data');
+      const data = raw ? JSON.parse(raw) : null;
+
+      if (!data) { renderDefaultState(); return; }
+
+      // Apply theme
+      const t = data.theme || {};
+      const root = document.documentElement;
+      if (t.colorMocha)      root.style.setProperty('--mocha', t.colorMocha);
+      if (t.colorCream)      root.style.setProperty('--cream', t.colorCream);
+      if (t.colorClay)       root.style.setProperty('--clay', t.colorClay);
+      if (t.colorSand)       root.style.setProperty('--sand', t.colorSand);
+      if (t.colorDark)       root.style.setProperty('--dark', t.colorDark);
+      if (t.colorText)       root.style.setProperty('--text', t.colorText);
+      if (t.radius != null)  root.style.setProperty('--radius', t.radius + 'px');
+
+      // Font
+      if (t.fontDisplay && t.fontBody) {
+        const link = document.getElementById('font-link');
+        link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(t.fontDisplay)}:ital,wght@0,400;0,600;1,400&family=${encodeURIComponent(t.fontBody)}:ital,wght@0,400;0,500;1,400&display=swap`;
+        root.style.setProperty('--font-display', `'${t.fontDisplay}', serif`);
+        root.style.setProperty('--font-body', `'${t.fontBody}', serif`);
+      }
+
+      // WA number
+      const wa = data.settings?.whatsapp || '91XXXXXXXXXX';
+      document.getElementById('wa-float').href =
+        `https://wa.me/${wa}?text=Hi%20Mocha%20Cat!%20I%27d%20like%20to%20know%20more%20%F0%9F%8F%BA`;
+
+      // Products
+      renderProducts(data.products || [], wa);
+    }
+
+    function renderProducts(products, wa) {
+      const grid = document.getElementById('products-grid');
+      const tabsEl = document.getElementById('cat-tabs');
+      grid.innerHTML = '';
+      tabsEl.innerHTML = '';
+
+      const visible = products.filter(p => p.visible !== false);
+      if (!visible.length) { grid.innerHTML = '<p style="text-align:center;color:var(--mocha-light);grid-column:1/-1;">No products yet. Add them in the admin panel.</p>'; return; }
+
+      // Categories
+      const cats = ['All', ...new Set(visible.map(p => p.category).filter(Boolean))];
+      cats.forEach((c, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'cat-tab' + (i === 0 ? ' active' : '');
+        btn.textContent = c;
+        btn.onclick = () => {
+          document.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.querySelectorAll('.product-card').forEach(card => {
+            card.classList.toggle('hidden', c !== 'All' && card.dataset.cat !== c);
+          });
+        };
+        tabsEl.appendChild(btn);
+      });
+
+      visible.forEach(p => {
+        const status = p.status || 'preorder'; // available | preorder | soldout
+        const badgeClass = { available: 'badge-available', preorder: 'badge-preorder', soldout: 'badge-soldout' }[status];
+        const badgeText = { available: 'Order Now', preorder: 'Pre-Order', soldout: 'Sold Out' }[status];
+        const btnClass = status;
+        const btnText = { available: 'Order Now', preorder: 'Pre-Order', soldout: 'Sold Out' }[status];
+
+        // Specs
+        const specs = [];
+        if (p.height)  specs.push(`H ${p.height}cm`);
+        if (p.width)   specs.push(`W ${p.width}cm`);
+        if (p.depth)   specs.push(`D ${p.depth}cm`);
+        if (p.weight)  specs.push(`${p.weight}g`);
+        if (p.colors && p.colors.length) specs.push(...p.colors.map(c => `● ${c}`));
+
+        const msg = encodeURIComponent(`Hi Mocha Cat! I'd like to ${status === 'available' ? 'order' : 'pre-order'} the ${p.name} 🏺`);
+        const waLink = `https://wa.me/${wa}?text=${msg}`;
+
+        const card = document.createElement('div');
+        card.className = 'product-card fade-in';
+        card.dataset.cat = p.category || '';
+        card.innerHTML = `
+          <div class="product-img">
+            ${p.image
+              ? `<img src="${p.image}" alt="${p.name}" onerror="this.parentElement.innerHTML='<div class=product-img-placeholder><span class=icon>🏺</span><span>Photo coming soon</span></div>'" />`
+              : `<div class="product-img-placeholder"><span class="icon">🏺</span><span>Photo coming soon</span></div>`}
+            <span class="product-badge ${badgeClass}">${badgeText}</span>
+          </div>
+          <div class="product-info">
+            ${p.category ? `<div class="product-category-tag">${p.category}</div>` : ''}
+            <h3 class="product-name">${p.name}</h3>
+            <p class="product-desc">${p.description || ''}</p>
+            ${specs.length ? `<div class="product-specs">${specs.map(s => `<span class="spec-pill">${s}</span>`).join('')}</div>` : ''}
+            <div class="product-footer">
+              <span class="product-price">₹${Number(p.price).toLocaleString('en-IN')}</span>
+              ${status !== 'soldout'
+                ? `<a class="order-btn ${btnClass}" href="${waLink}" target="_blank">${WA_SVG} ${btnText}</a>`
+                : `<span class="order-btn soldout">Sold Out</span>`}
+            </div>
+          </div>`;
+        grid.appendChild(card);
+      });
+
+      // trigger fade
+      setTimeout(() => {
+        document.querySelectorAll('.fade-in').forEach(el => el.classList.add('visible'));
+      }, 80);
+    }
+
+    function renderDefaultState() {
+      document.getElementById('products-grid').innerHTML =
+        '<p style="text-align:center;color:var(--mocha-light);grid-column:1/-1;padding:2rem;">Products will appear here once added via the admin panel.</p>';
+    }
+
+    loadSite();
+
+    // Fade on scroll
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 80);
+          obs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+  </script>
+</body>
+</html>

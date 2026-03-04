@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mocha Cat · Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Lora:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #1a1108;
+      --surface: #231709;
+      --surface2: #2e1f10;
+      --border: #3d2b1a;
+      --mocha: #c4906b;
+      --mocha-dim: #9b7560;
+      --cream: #f5efe6;
+      --sand: #e2cdb5;
+      --green: #4a7c59;
+      --red: #a03d3d;
+      --clay: #c4906b;
+      --text: #e8ddd4;
+      --text-dim: #8a7060;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Lora', serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* ── LOGIN ── */
+    #login-screen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(ellipse at 60% 40%, #3d2010 0%, var(--bg) 70%);
+    }
+    .login-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 3rem 2.5rem; width: 360px; text-align: center;
+    }
+    .login-box h1 {
+      font-family: 'Playfair Display', serif; font-size: 1.7rem;
+      color: var(--cream); margin-bottom: 0.4rem;
+    }
+    .login-box p { font-size: 0.8rem; color: var(--text-dim); margin-bottom: 2rem; }
+    .login-box input {
+      width: 100%; padding: 0.8rem 1rem;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 6px; color: var(--text); font-size: 1rem; font-family: inherit;
+      margin-bottom: 1rem; outline: none; letter-spacing: 0.15em;
+      transition: border-color 0.2s;
+    }
+    .login-box input:focus { border-color: var(--mocha); }
+    .login-box button {
+      width: 100%; padding: 0.85rem;
+      background: var(--mocha); color: #fff; border: none;
+      border-radius: 6px; font-family: 'Lora', serif; font-size: 0.9rem;
+      letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
+      transition: background 0.2s;
+    }
+    .login-box button:hover { background: #b07850; }
+    .login-error { color: #e07070; font-size: 0.78rem; margin-top: 0.8rem; display: none; }
+
+    /* ── APP SHELL ── */
+    #app { display: none; min-height: 100vh; }
+
+    .admin-header {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .admin-header h1 {
+      font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--cream);
+    }
+    .admin-header span { font-size: 0.72rem; color: var(--text-dim); letter-spacing: 0.1em; margin-left: 0.6rem; }
+
+    .header-actions { display: flex; gap: 0.8rem; align-items: center; }
+
+    .btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.55rem 1.2rem; border-radius: 6px; font-family: 'Lora', serif; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; border: none; transition: all 0.2s; }
+    .btn-primary { background: var(--mocha); color: #fff; }
+    .btn-primary:hover { background: #b07850; }
+    .btn-secondary { background: transparent; color: var(--text-dim); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--mocha); color: var(--mocha); }
+    .btn-danger { background: transparent; color: #e07070; border: 1px solid #5a2020; }
+    .btn-danger:hover { background: #5a2020; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-green:hover { filter: brightness(1.1); }
+    .btn-sm { padding: 0.35rem 0.8rem; font-size: 0.7rem; }
+
+    /* ── LAYOUT ── */
+    .admin-body { display: grid; grid-template-columns: 200px 1fr; min-height: calc(100vh - 58px); }
+
+    .sidebar {
+      background: var(--surface); border-right: 1px solid var(--border);
+      padding: 1.5rem 0;
+    }
+    .sidebar-item {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.7rem 1.5rem; cursor: pointer;
+      font-size: 0.82rem; letter-spacing: 0.06em;
+      color: var(--text-dim); transition: all 0.15s;
+      border-left: 3px solid transparent;
+    }
+    .sidebar-item:hover { color: var(--cream); background: var(--surface2); }
+    .sidebar-item.active { color: var(--mocha); border-left-color: var(--mocha); background: var(--surface2); }
+    .sidebar-item .icon { font-size: 1.1rem; }
+
+    .main-panel { padding: 2rem; overflow-y: auto; }
+
+    /* ── TABS ── */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── PANEL HEADER ── */
+    .panel-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    .panel-head h2 {
+      font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--cream);
+    }
+
+    /* ── PRODUCT TABLE ── */
+    .product-table { width: 100%; border-collapse: collapse; }
+    .product-table th {
+      text-align: left; font-size: 0.68rem; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--text-dim);
+      padding: 0.6rem 1rem; border-bottom: 1px solid var(--border);
+    }
+    .product-table td {
+      padding: 0.85rem 1rem; border-bottom: 1px solid var(--border);
+      font-size: 0.83rem; vertical-align: middle;
+    }
+    .product-table tr:hover td { background: var(--surface2); }
+
+    .status-pill {
+      display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px;
+      font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 500;
+    }
+    .sp-available { background: #1e3d28; color: #6dbf87; }
+    .sp-preorder  { background: #3d2810; color: #c4906b; }
+    .sp-soldout   { background: #2a1a1a; color: #999; }
+
+    .hidden-pill { background: #2a2a2a; color: #666; font-size: 0.62rem; padding: 0.15rem 0.5rem; border-radius: 999px; margin-left: 0.4rem; }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,0.7); display: none;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; width: min(680px, 95vw); max-height: 90vh;
+      overflow-y: auto; padding: 2rem;
+    }
+    .modal h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--cream); margin-bottom: 1.5rem; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-full { grid-column: 1 / -1; }
+
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+    .form-group label { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); }
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 0.65rem 0.9rem; background: var(--surface2);
+      border: 1px solid var(--border); border-radius: 6px;
+      color: var(--text); font-family: 'Lora', serif; font-size: 0.87rem;
+      outline: none; transition: border-color 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--mocha); }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+    .form-group select option { background: var(--surface2); }
+
+    .color-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem; }
+    .color-chip {
+      display: flex; align-items: center; gap: 0.3rem;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 999px; padding: 0.2rem 0.5rem 0.2rem 0.7rem;
+      font-size: 0.72rem; color: var(--text);
+    }
+    .color-chip button {
+      background: none; border: none; color: var(--text-dim); cursor: pointer; font-size: 0.9rem; line-height: 1;
+    }
+    .color-chip button:hover { color: #e07070; }
+
+    .color-add-row { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+    .color-add-row input { flex: 1; }
+    .color-add-row button { flex-shrink: 0; }
+
+    .modal-footer { display: flex; justify-content: flex-end; gap: 0.8rem; margin-top: 1.5rem; padding-top: 1.2rem; border-top: 1px solid var(--border); }
+
+    /* ── THEME PANEL ── */
+    .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.5rem; }
+
+    .theme-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 1.2rem 1.4rem;
+    }
+    .theme-card h4 { font-family: 'Playfair Display', serif; font-size: 0.95rem; color: var(--cream); margin-bottom: 1rem; }
+
+    .color-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.8rem; }
+    .color-row label { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); }
+    .color-row input[type=color] {
+      width: 40px; height: 30px; border-radius: 4px; border: 1px solid var(--border);
+      background: transparent; cursor: pointer; padding: 2px;
+    }
+
+    .font-select { width: 100%; }
+
+    .range-row { margin-bottom: 0.8rem; }
+    .range-row label { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); display: flex; justify-content: space-between; }
+    .range-row input[type=range] { width: 100%; margin-top: 0.4rem; accent-color: var(--mocha); }
+
+    .settings-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 1.4rem; max-width: 480px; margin-bottom: 1.5rem;
+    }
+    .settings-card h4 { font-family: 'Playfair Display', serif; color: var(--cream); margin-bottom: 1rem; }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed; bottom: 2rem; right: 2rem; z-index: 9999;
+      background: var(--green); color: #fff; padding: 0.8rem 1.4rem;
+      border-radius: 6px; font-size: 0.82rem; letter-spacing: 0.06em;
+      opacity: 0; transition: opacity 0.3s; pointer-events: none;
+    }
+    #toast.show { opacity: 1; }
+
+    /* ── CATEGORY MANAGER ── */
+    .cat-list { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1rem; }
+    .cat-item {
+      display: flex; align-items: center; gap: 0.5rem;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 999px; padding: 0.3rem 0.5rem 0.3rem 1rem; font-size: 0.78rem;
+    }
+    .cat-item button { background: none; border: none; color: var(--text-dim); cursor: pointer; font-size: 1rem; line-height: 1; }
+    .cat-item button:hover { color: #e07070; }
+
+    .empty-state { text-align: center; padding: 4rem; color: var(--text-dim); }
+    .empty-state .icon { font-size: 3rem; display: block; margin-bottom: 1rem; opacity: 0.3; }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div style="font-size:2.5rem;margin-bottom:0.5rem;">🐾</div>
+    <h1>Mocha Cat</h1>
+    <p>Admin Panel — Enter password to continue</p>
+    <input type="password" id="pw-input" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()" />
+    <button onclick="doLogin()">Enter</button>
+    <div class="login-error" id="login-error">Wrong password. Try again.</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="admin-header">
+    <div>
+      <h1>🐾 Mocha Cat <span>Admin</span></h1>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-green" onclick="saveAndPreview()">💾 Save & Preview Site</button>
+      <button class="btn btn-secondary btn-sm" onclick="doLogout()">Log Out</button>
+    </div>
+  </div>
+
+  <div class="admin-body">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-item active" onclick="switchTab('products')" id="tab-btn-products">
+        <span class="icon">🏺</span> Products
+      </div>
+      <div class="sidebar-item" onclick="switchTab('categories')" id="tab-btn-categories">
+        <span class="icon">🗂️</span> Categories
+      </div>
+      <div class="sidebar-item" onclick="switchTab('theme')" id="tab-btn-theme">
+        <span class="icon">🎨</span> Theme
+      </div>
+      <div class="sidebar-item" onclick="switchTab('settings')" id="tab-btn-settings">
+        <span class="icon">⚙️</span> Settings
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main-panel">
+
+      <!-- PRODUCTS TAB -->
+      <div class="tab-panel active" id="tab-products">
+        <div class="panel-head">
+          <h2>Products</h2>
+          <button class="btn btn-primary" onclick="openProductModal()">+ Add Product</button>
+        </div>
+        <div id="product-list-wrap"></div>
+      </div>
+
+      <!-- CATEGORIES TAB -->
+      <div class="tab-panel" id="tab-categories">
+        <div class="panel-head"><h2>Categories</h2></div>
+        <div class="settings-card">
+          <h4>Manage Categories</h4>
+          <div class="cat-list" id="cat-list"></div>
+          <div style="display:flex;gap:0.6rem;margin-top:0.5rem;">
+            <input class="form-group" style="flex:1;padding:0.55rem 0.9rem;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:inherit;outline:none;"
+                   id="new-cat-input" placeholder="New category name" onkeydown="if(event.key==='Enter')addCategory()" />
+            <button class="btn btn-primary" onclick="addCategory()">Add</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- THEME TAB -->
+      <div class="tab-panel" id="tab-theme">
+        <div class="panel-head"><h2>Theme & Appearance</h2></div>
+        <div class="theme-grid">
+
+          <div class="theme-card">
+            <h4>🎨 Colours</h4>
+            <div class="color-row"><label>Primary (Mocha)</label><input type="color" id="c-mocha" value="#6b4c3b" oninput="previewColor('--mocha',this.value)"/></div>
+            <div class="color-row"><label>Accent (Clay)</label><input type="color" id="c-clay" value="#c4906b" oninput="previewColor('--clay',this.value)"/></div>
+            <div class="color-row"><label>Background</label><input type="color" id="c-cream" value="#f5efe6" oninput="previewColor('--cream',this.value)"/></div>
+            <div class="color-row"><label>Sand / Cards</label><input type="color" id="c-sand" value="#e2cdb5" oninput="previewColor('--sand',this.value)"/></div>
+            <div class="color-row"><label>Dark / Footer</label><input type="color" id="c-dark" value="#2e1f17" oninput="previewColor('--dark',this.value)"/></div>
+            <div class="color-row"><label>Body Text</label><input type="color" id="c-text" value="#3d2b20" oninput="previewColor('--text',this.value)"/></div>
+          </div>
+
+          <div class="theme-card">
+            <h4>🔤 Typography</h4>
+            <div class="form-group" style="margin-bottom:1rem;">
+              <label>Display Font (headings)</label>
+              <select class="font-select" id="font-display" onchange="saveFonts()">
+                <option value="Playfair Display">Playfair Display (default)</option>
+                <option value="Cormorant Garamond">Cormorant Garamond</option>
+                <option value="DM Serif Display">DM Serif Display</option>
+                <option value="Fraunces">Fraunces</option>
+                <option value="Libre Baskerville">Libre Baskerville</option>
+                <option value="Cardo">Cardo</option>
+                <option value="EB Garamond">EB Garamond</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Body Font</label>
+              <select class="font-select" id="font-body" onchange="saveFonts()">
+                <option value="Lora">Lora (default)</option>
+                <option value="Crimson Text">Crimson Text</option>
+                <option value="Merriweather">Merriweather</option>
+                <option value="Source Serif 4">Source Serif 4</option>
+                <option value="Spectral">Spectral</option>
+                <option value="Bitter">Bitter</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="theme-card">
+            <h4>📐 Layout</h4>
+            <div class="range-row">
+              <label>Card Corner Radius <span id="radius-val">4px</span></label>
+              <input type="range" id="r-radius" min="0" max="24" value="4"
+                oninput="document.getElementById('radius-val').textContent=this.value+'px';" />
+            </div>
+            <p style="font-size:0.72rem;color:var(--text-dim);margin-top:0.5rem;">More changes coming soon — columns, spacing, hero layout.</p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- SETTINGS TAB -->
+      <div class="tab-panel" id="tab-settings">
+        <div class="panel-head"><h2>Settings</h2></div>
+        <div class="settings-card">
+          <h4>📱 WhatsApp</h4>
+          <div class="form-group">
+            <label>WhatsApp Number (with country code, no +)</label>
+            <input id="s-wa" type="tel" placeholder="e.g. 919876543210" />
+          </div>
+        </div>
+        <div class="settings-card">
+          <h4>🔐 Change Password</h4>
+          <div class="form-group" style="margin-bottom:0.8rem;">
+            <label>New Password</label>
+            <input id="s-newpw" type="password" placeholder="New password" />
+          </div>
+          <div class="form-group" style="margin-bottom:0.8rem;">
+            <label>Confirm Password</label>
+            <input id="s-confirmpw" type="password" placeholder="Confirm new password" />
+          </div>
+          <button class="btn btn-secondary" onclick="changePassword()">Update Password</button>
+        </div>
+      </div>
+
+    </div><!-- /main-panel -->
+  </div><!-- /admin-body -->
+</div><!-- /app -->
+
+<!-- PRODUCT MODAL -->
+<div class="modal-overlay" id="product-modal">
+  <div class="modal">
+    <h3 id="modal-title">Add Product</h3>
+    <div class="form-grid">
+
+      <div class="form-group form-full">
+        <label>Product Name *</label>
+        <input id="p-name" type="text" placeholder="e.g. Tawny Vase" />
+      </div>
+
+      <div class="form-group form-full">
+        <label>Description</label>
+        <textarea id="p-desc" placeholder="A short, warm description of this piece..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Price (₹) *</label>
+        <input id="p-price" type="number" placeholder="999" />
+      </div>
+
+      <div class="form-group">
+        <label>Category</label>
+        <select id="p-category"></select>
+      </div>
+
+      <div class="form-group">
+        <label>Status</label>
+        <select id="p-status">
+          <option value="preorder">Pre-Order</option>
+          <option value="available">Order Now (Available)</option>
+          <option value="soldout">Sold Out</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Visible on site</label>
+        <select id="p-visible">
+          <option value="true">Yes — Show on site</option>
+          <option value="false">No — Hidden (draft)</option>
+        </select>
+      </div>
+
+      <div class="form-group form-full">
+        <label>Image URL or relative path (e.g. images/vase.jpg)</label>
+        <input id="p-image" type="text" placeholder="images/product-name.jpg" />
+      </div>
+
+      <div class="form-group"><label>Height (cm)</label><input id="p-height" type="number" placeholder="0" /></div>
+      <div class="form-group"><label>Width (cm)</label><input id="p-width" type="number" placeholder="0" /></div>
+      <div class="form-group"><label>Depth (cm)</label><input id="p-depth" type="number" placeholder="0" /></div>
+      <div class="form-group"><label>Weight (g)</label><input id="p-weight" type="number" placeholder="0" /></div>
+
+      <div class="form-group form-full">
+        <label>Available Colours</label>
+        <div class="color-chips" id="color-chips"></div>
+        <div class="color-add-row">
+          <input id="color-input" type="text" placeholder="e.g. Terracotta, Sage, Pearl..." onkeydown="if(event.key==='Enter'){addColor();}" />
+          <button class="btn btn-secondary btn-sm" onclick="addColor()">+ Add</button>
+        </div>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeProductModal()">Cancel</button>
+      <button class="btn btn-danger btn-sm" id="delete-btn" onclick="deleteProduct()" style="display:none;">Delete</button>
+      <button class="btn btn-primary" onclick="saveProduct()">Save Product</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast">✓ Saved!</div>
+
+<script>
+  // ── DATA STORE ──
+  const STORAGE_KEY = 'mochacat_data';
+  const PW_KEY = 'mochacat_pw';
+  const DEFAULT_PW = 'mocha2025';
+
+  let data = {
+    products: [],
+    categories: ['Vases', 'Mugs', 'Planters', 'Decor'],
+    theme: {
+      colorMocha: '#6b4c3b', colorClay: '#c4906b', colorCream: '#f5efe6',
+      colorSand: '#e2cdb5', colorDark: '#2e1f17', colorText: '#3d2b20',
+      fontDisplay: 'Playfair Display', fontBody: 'Lora', radius: 4
+    },
+    settings: { whatsapp: '91XXXXXXXXXX' }
+  };
+
+  let editingId = null;
+  let tempColors = [];
+
+  function load() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      try { data = { ...data, ...JSON.parse(raw) }; } catch(e) {}
+    }
+  }
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    showToast('Saved!');
+  }
+
+  function showToast(msg = 'Saved!') {
+    const t = document.getElementById('toast');
+    t.textContent = '✓ ' + msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // ── AUTH ──
+  function doLogin() {
+    const pw = document.getElementById('pw-input').value;
+    const stored = localStorage.getItem(PW_KEY) || DEFAULT_PW;
+    if (pw === stored) {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      load();
+      initApp();
+    } else {
+      document.getElementById('login-error').style.display = 'block';
+    }
+  }
+
+  function doLogout() {
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('pw-input').value = '';
+  }
+
+  function changePassword() {
+    const np = document.getElementById('s-newpw').value;
+    const cp = document.getElementById('s-confirmpw').value;
+    if (!np) return alert('Enter a new password.');
+    if (np !== cp) return alert('Passwords do not match.');
+    localStorage.setItem(PW_KEY, np);
+    document.getElementById('s-newpw').value = '';
+    document.getElementById('s-confirmpw').value = '';
+    showToast('Password updated!');
+  }
+
+  // ── TABS ──
+  function switchTab(name) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    document.getElementById('tab-btn-' + name).classList.add('active');
+  }
+
+  // ── INIT ──
+  function initApp() {
+    renderProductList();
+    renderCategoryList();
+    syncThemeInputs();
+    syncSettings();
+  }
+
+  // ── PRODUCTS ──
+  function renderProductList() {
+    const wrap = document.getElementById('product-list-wrap');
+    if (!data.products.length) {
+      wrap.innerHTML = `<div class="empty-state"><span class="icon">🏺</span>No products yet. Click "Add Product" to get started.</div>`;
+      return;
+    }
+    wrap.innerHTML = `
+      <table class="product-table">
+        <thead><tr>
+          <th>Product</th><th>Category</th><th>Price</th>
+          <th>Status</th><th>Dimensions</th><th>Actions</th>
+        </tr></thead>
+        <tbody id="product-tbody"></tbody>
+      </table>`;
+    const tbody = document.getElementById('product-tbody');
+    data.products.forEach(p => {
+      const spClass = { available: 'sp-available', preorder: 'sp-preorder', soldout: 'sp-soldout' }[p.status] || 'sp-preorder';
+      const spText = { available: 'Order Now', preorder: 'Pre-Order', soldout: 'Sold Out' }[p.status] || 'Pre-Order';
+      const dims = [p.height && `H${p.height}`, p.width && `W${p.width}`, p.depth && `D${p.depth}`, p.weight && `${p.weight}g`].filter(Boolean).join(' · ') || '—';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong style="color:var(--cream)">${p.name}</strong>${p.visible === false ? '<span class="hidden-pill">Hidden</span>' : ''}</td>
+        <td style="color:var(--text-dim)">${p.category || '—'}</td>
+        <td>₹${Number(p.price).toLocaleString('en-IN')}</td>
+        <td><span class="status-pill ${spClass}">${spText}</span></td>
+        <td style="color:var(--text-dim);font-size:0.75rem">${dims}</td>
+        <td><button class="btn btn-secondary btn-sm" onclick="openProductModal('${p.id}')">Edit</button></td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function openProductModal(id) {
+    editingId = id || null;
+    tempColors = [];
+    const modal = document.getElementById('product-modal');
+    const p = id ? data.products.find(x => x.id === id) : null;
+
+    document.getElementById('modal-title').textContent = p ? 'Edit Product' : 'Add Product';
+    document.getElementById('delete-btn').style.display = p ? 'inline-flex' : 'none';
+
+    document.getElementById('p-name').value = p?.name || '';
+    document.getElementById('p-desc').value = p?.description || '';
+    document.getElementById('p-price').value = p?.price || '';
+    document.getElementById('p-status').value = p?.status || 'preorder';
+    document.getElementById('p-visible').value = p?.visible === false ? 'false' : 'true';
+    document.getElementById('p-image').value = p?.image || '';
+    document.getElementById('p-height').value = p?.height || '';
+    document.getElementById('p-width').value = p?.width || '';
+    document.getElementById('p-depth').value = p?.depth || '';
+    document.getElementById('p-weight').value = p?.weight || '';
+
+    // populate category select
+    const sel = document.getElementById('p-category');
+    sel.innerHTML = '<option value="">— No category —</option>' +
+      data.categories.map(c => `<option value="${c}" ${p?.category === c ? 'selected' : ''}>${c}</option>`).join('');
+
+    tempColors = p?.colors ? [...p.colors] : [];
+    renderColorChips();
+
+    modal.classList.add('open');
+    document.getElementById('p-name').focus();
+  }
+
+  function closeProductModal() {
+    document.getElementById('product-modal').classList.remove('open');
+  }
+
+  function saveProduct() {
+    const name = document.getElementById('p-name').value.trim();
+    const price = document.getElementById('p-price').value;
+    if (!name || !price) { alert('Name and price are required.'); return; }
+
+    const product = {
+      id: editingId || ('p_' + Date.now()),
+      name,
+      description: document.getElementById('p-desc').value.trim(),
+      price: parseFloat(price),
+      category: document.getElementById('p-category').value,
+      status: document.getElementById('p-status').value,
+      visible: document.getElementById('p-visible').value === 'true',
+      image: document.getElementById('p-image').value.trim(),
+      height: document.getElementById('p-height').value || null,
+      width:  document.getElementById('p-width').value || null,
+      depth:  document.getElementById('p-depth').value || null,
+      weight: document.getElementById('p-weight').value || null,
+      colors: [...tempColors],
+    };
+
+    if (editingId) {
+      const idx = data.products.findIndex(p => p.id === editingId);
+      data.products[idx] = product;
+    } else {
+      data.products.push(product);
+    }
+
+    save();
+    renderProductList();
+    closeProductModal();
+  }
+
+  function deleteProduct() {
+    if (!confirm('Delete this product? This cannot be undone.')) return;
+    data.products = data.products.filter(p => p.id !== editingId);
+    save();
+    renderProductList();
+    closeProductModal();
+  }
+
+  // ── COLOURS IN MODAL ──
+  function addColor() {
+    const input = document.getElementById('color-input');
+    const val = input.value.trim();
+    if (!val) return;
+    val.split(',').map(v => v.trim()).filter(Boolean).forEach(v => {
+      if (!tempColors.includes(v)) tempColors.push(v);
+    });
+    input.value = '';
+    renderColorChips();
+  }
+
+  function removeColor(c) {
+    tempColors = tempColors.filter(x => x !== c);
+    renderColorChips();
+  }
+
+  function renderColorChips() {
+    document.getElementById('color-chips').innerHTML =
+      tempColors.map(c => `<span class="color-chip">${c}<button onclick="removeColor('${c}')">×</button></span>`).join('');
+  }
+
+  // ── CATEGORIES ──
+  function renderCategoryList() {
+    const el = document.getElementById('cat-list');
+    el.innerHTML = data.categories.map(c =>
+      `<span class="cat-item">${c}<button onclick="removeCategory('${c}')">×</button></span>`
+    ).join('');
+    // refresh all category selects
+    const sel = document.getElementById('p-category');
+    if (sel) sel.innerHTML = '<option value="">— No category —</option>' +
+      data.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+  }
+
+  function addCategory() {
+    const input = document.getElementById('new-cat-input');
+    const val = input.value.trim();
+    if (!val || data.categories.includes(val)) return;
+    data.categories.push(val);
+    input.value = '';
+    save();
+    renderCategoryList();
+  }
+
+  function removeCategory(c) {
+    data.categories = data.categories.filter(x => x !== c);
+    save();
+    renderCategoryList();
+  }
+
+  // ── THEME ──
+  function syncThemeInputs() {
+    const t = data.theme;
+    document.getElementById('c-mocha').value = t.colorMocha || '#6b4c3b';
+    document.getElementById('c-clay').value  = t.colorClay  || '#c4906b';
+    document.getElementById('c-cream').value = t.colorCream || '#f5efe6';
+    document.getElementById('c-sand').value  = t.colorSand  || '#e2cdb5';
+    document.getElementById('c-dark').value  = t.colorDark  || '#2e1f17';
+    document.getElementById('c-text').value  = t.colorText  || '#3d2b20';
+    document.getElementById('font-display').value = t.fontDisplay || 'Playfair Display';
+    document.getElementById('font-body').value    = t.fontBody    || 'Lora';
+    const r = t.radius ?? 4;
+    document.getElementById('r-radius').value = r;
+    document.getElementById('radius-val').textContent = r + 'px';
+  }
+
+  function previewColor(cssVar, val) {
+    // updates in real time for admin preview only
+  }
+
+  function saveFonts() {
+    data.theme.fontDisplay = document.getElementById('font-display').value;
+    data.theme.fontBody = document.getElementById('font-body').value;
+  }
+
+  // ── SETTINGS ──
+  function syncSettings() {
+    document.getElementById('s-wa').value = data.settings?.whatsapp || '';
+  }
+
+  // ── SAVE ALL & OPEN PREVIEW ──
+  function saveAndPreview() {
+    // Collect theme
+    data.theme.colorMocha    = document.getElementById('c-mocha').value;
+    data.theme.colorClay     = document.getElementById('c-clay').value;
+    data.theme.colorCream    = document.getElementById('c-cream').value;
+    data.theme.colorSand     = document.getElementById('c-sand').value;
+    data.theme.colorDark     = document.getElementById('c-dark').value;
+    data.theme.colorText     = document.getElementById('c-text').value;
+    data.theme.fontDisplay   = document.getElementById('font-display').value;
+    data.theme.fontBody      = document.getElementById('font-body').value;
+    data.theme.radius        = parseInt(document.getElementById('r-radius').value);
+
+    // Collect settings
+    data.settings = data.settings || {};
+    data.settings.whatsapp = document.getElementById('s-wa').value.trim() || '91XXXXXXXXXX';
+
+    save();
+    window.open('index.html', '_blank');
+  }
+
+  // Close modal on overlay click
+  document.getElementById('product-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeProductModal();
+  });
+</script>
+</body>
+</html>
